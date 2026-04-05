@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZUKA AI ROBOT - TRUNG TÂM ĐIỀU KHIỂN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0a0a, #000000);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Hiệu ứng nền động */
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .cyber-bg::before {
+            content: "";
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 255, 204, 0.03) 2px,
+                rgba(0, 255, 204, 0.03) 4px
+            );
+            animation: scan 20s linear infinite;
+        }
+
+        .cyber-bg::after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(223,189,105,0.08) 0%, transparent 70%);
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+
+        /* MENU CHÍNH */
+        .menu-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 550px;
+            margin: 20px auto;
+            padding: 30px 20px 45px;
+            background: rgba(5, 5, 10, 0.75);
+            backdrop-filter: blur(18px);
+            border-radius: 48px;
+            border: 1px solid rgba(223, 189, 105, 0.4);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(223, 189, 105, 0.1) inset;
+            transition: all 0.3s ease;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand h1 {
+            font-size: 2.4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #dfbd69, #ffdd99, #dfbd69);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 15px rgba(223,189,105,0.3);
+        }
+
+        .brand p {
+            color: #aaa;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            margin-top: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .robot-icon {
+            width: 70px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 8px #dfbd69);
+            animation: floatMenu 2.5s ease-in-out infinite;
+        }
+
+        @keyframes floatMenu {
+            0%,100%{ transform: translateY(0px); }
+            50%{ transform: translateY(-8px); }
+        }
+
+        /* Các lựa chọn game */
+        .game-options {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            margin: 35px 0 25px;
+        }
+
+        .game-card {
+            background: rgba(0, 0, 0, 0.65);
+            border-radius: 32px;
+            padding: 6px;
+            border: 1px solid rgba(223, 189, 105, 0.3);
+            transition: all 0.25s ease;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        .game-card:hover {
+            transform: scale(1.02);
+            border-color: #dfbd69;
+            box-shadow: 0 10px 25px rgba(223,189,105,0.2);
+            background: rgba(0,0,0,0.8);
+        }
+
+        .card-inner {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 24px;
+        }
+
+        .game-icon {
+            width: 58px;
+            height: 58px;
+            background: linear-gradient(145deg, #1a1a1a, #0c0c0c);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 900;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.05), 0 8px 20px rgba(0,0,0,0.5);
+            border: 1px solid rgba(223,189,105,0.5);
+        }
+
+        .game-info h3 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.3px;
+        }
+
+        .game-info .badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: rgba(223,189,105,0.2);
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            margin-top: 8px;
+            color: #dfbd69;
+            border: 0.5px solid rgba(223,189,105,0.5);
+        }
+
+        .game-desc {
+            font-size: 0.75rem;
+            color: #9e9e9e;
+            margin-top: 6px;
+        }
+
+        /* Nút trở về menu */
+        .back-button {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 9999;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(223,189,105,0.6);
+            border-radius: 60px;
+            padding: 12px 26px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-weight: 800;
+            color: #dfbd69;
+            font-size: 1rem;
+            transition: 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            opacity: 0;
+            pointer-events: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .back-button.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .back-button:hover {
+            background: #dfbd69;
+            color: #000;
+            border-color: #fff;
+            transform: translateY(-3px);
+        }
+
+        /* Container game (ẩn/hiện) */
+        .game-frame-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            background: #000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.2s, opacity 0.25s ease;
+        }
+
+        .game-frame-wrapper.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .game-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* loading nhẹ */
+        .loading-txt {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: #666;
+            font-size: 10px;
+            z-index: 20;
+        }
+
+        @media (max-width: 550px) {
+            .card-inner { padding: 14px 18px; }
+            .game-info h3 { font-size: 1.3rem; }
+            .game-icon { width: 48px; height: 48px; font-size: 26px; }
+            .menu-container { width: 92%; padding: 25px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cyber-bg"></div>
+
+<!-- MENU CHÍNH -->
+<div class="menu-container" id="menuMain">
+    <div class="brand">
+        <img src="https://i.postimg.cc/rwkZQhxp/Robot.gif" class="robot-icon" alt="robot">
+        <h1>ZUKA AI · ROBOT</h1>
+        <p>DỰ ĐOÁN TÀI XỈU · TỐC ĐỘ CAO</p>
+    </div>
+
+    <div class="game-options">
+        <!-- BẢN MD5 (text.html) -->
+        <div class="game-card" data-game="md5">
+            <div class="card-inner">
+                <div class="game-icon">🔮</div>
+                <div class="game-info">
+                    <h3>BÀN MD5 · VIP</h3>
+                    <div class="badge">⚡ thuật toán xác thực MD5</div>
+                    <div class="game-desc">Phân tích chuỗi hash · độ chính xác cao · led siêu phẩm</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BÀN THƯỜNG (HŨ) - file copy -->
+        <div class="game-card" data-game="normal">
+            <div class="card-inner">
+                <div class="game-icon">🎰</div>
+                <div class="game-info">
+                    <h3>BÀN THƯỜNG · HŨ</h3>
+                    <div class="badge">⚡ live cập nhật realtime</div>
+                    <div class="game-desc">Dự đoán tài xỉu nhanh, giao diện trực quan, robot thông minh</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="loading-txt">⚡ ZUKA EDITION | AI PREDICTOR</div>
+</div>
+
+<!-- CONTAINER HIỂN THỊ GAME (IFRAME) -->
+<div id="gameContainer" class="game-frame-wrapper">
+    <iframe id="gameIframe" class="game-iframe" src="about:blank"></iframe>
+</div>
+
+<!-- Nút trở về menu (chỉ hiện khi game đang mở) -->
+<div id="backBtn" class="back-button">
+    <span>◀</span> TRỞ VỀ MENU CHÍNH
+</div>
+
+<script>
+    (function() {
+        // ==== DỮ LIỆU NHÚNG TRỰC TIẾP NỘI DUNG 2 GAME ====
+        // Game 1: Bản MD5 (tương ứng text.html – code gốc với API MD5)
+        const GAME_MD5_HTML = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI ROBOT - ZUKA MD5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #dfbd69;
+            --tai: #00ffcc;
+            --xiu: #ff0055;
+            --bg: rgba(10, 10, 10, 0.96);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #000; overflow: hidden; width: 100vw; height: 100vh; }
+        .game-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        iframe { width: 100%; height: 100%; border: none; }
+        .tool-wrapper { position: fixed; top: 35%; left: 15px; z-index: 9999; display: flex; align-items: center; gap: 10px; cursor: grab; touch-action: none; }
+        .robot-img { width: 65px; height: 65px; filter: drop-shadow(0 0 10px rgba(0,0,0,0.5)); animation: float 3s ease-in-out infinite; }
+        .info-rect { background: var(--bg); border: 1px solid rgba(223,189,105,0.4); border-radius: 12px; padding: 12px 18px; min-width: 195px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); backdrop-filter: blur(10px); position: relative; }
+        .led-status { position: absolute; top: 12px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: #444; }
+        .p-label { font-size: 8px; color: var(--gold); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; opacity: 0.8; }
+        #phien_id { color: #fff; font-size: 13px; font-weight: 800; }
+        .result-display { font-size: 22px; font-weight: 800; color: #fff; margin-top: 4px; letter-spacing: 1px; }
+        #confidence { font-size: 10px; color: #aaa; margin-top: 6px; font-weight: 600; }
+        .mode-tai { border-color: var(--tai); box-shadow: 0 0 25px rgba(0,255,204,0.25); }
+        .mode-tai .result-display { color: var(--tai); text-shadow: 0 0 12px var(--tai); }
+        .mode-tai .led-status { background: var(--tai); box-shadow: 0 0 10px var(--tai); animation: blink 0.7s infinite; }
+        .mode-xiu { border-color: var(--xiu); box-shadow: 0 0 25px rgba(255,0,85,0.25); }
+        .mode-xiu .result-display { color: var(--xiu); text-shadow: 0 0 12px var(--xiu); }
+        .mode-xiu .led-status { background: var(--xiu); box-shadow: 0 0 10px var(--xiu); animation: blink 0.7s infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    </style>
+</head>
+<body>
+<div class="game-container"><iframe src="https://lc79b.bet/"></iframe></div>
+<div class="tool-wrapper" id="moveTool">
+    <img src="https://i.postimg.cc/rwkZQhxp/Robot.gif" class="robot-img">
+    <div class="info-rect" id="mainRect"><div class="led-status"></div><div class="p-label">ZUKA BÀN MD5</div><div id="phien_id">Phiên: Đang tải...</div><div class="result-display" id="res_val">SCANNING</div><div id="confidence">Tin cậy: --</div></div>
+</div>
+<script>
+    const API_URL = "https://lc799.onrender.com/api/taixiumd5/lc79?key=docrackhihi";
+    const PROXY = "https://api.allorigins.win/get?url=";
+    let lastP = "";
+    function speak(text) { window.speechSynthesis.cancel(); const msg = new SpeechSynthesisUtterance(text); msg.lang = 'vi-VN'; window.speechSynthesis.speak(msg); }
+    async function updateRobot() {
+        try { const r = await fetch(\`\${PROXY}\${encodeURIComponent(API_URL)}&t=\${Date.now()}\`); const j = await r.json(); const d = JSON.parse(j.contents);
+        if (d && d.Phien_nay) { document.getElementById("phien_id").innerText = "Phiên: #" + d.Phien_nay; document.getElementById("confidence").innerText = "Độ tin cậy: " + d.Dotincay;
+        if (d.Phien_nay !== lastP) { lastP = d.Phien_nay; const rect = document.getElementById("mainRect"); const val = document.getElementById("res_val"); rect.classList.remove("mode-tai","mode-xiu");
+        const pred = d.Dudoan.toUpperCase(); if (pred.includes("TAI") || pred.includes("TÀI")) { rect.classList.add("mode-tai"); val.innerText = "CƯỢC TÀI"; speak("Tài"); } else { rect.classList.add("mode-xiu"); val.innerText = "CƯỢC XỈU"; speak("Xỉu"); } } } } catch(e) { console.log("reconnect"); } }
+    const tool = document.getElementById("moveTool"); let isDown = false, offset = [0,0];
+    const start = (e) => { isDown = true; let ev = e.type.includes('touch') ? e.touches[0] : e; offset = [tool.offsetLeft - ev.clientX, tool.offsetTop - ev.clientY]; };
+    const move = (e) => { if (!isDown) return; let ev = e.type.includes('touch') ? e.touches[0] : e; tool.style.left = (ev.clientX + offset[0]) + 'px'; tool.style.top = (ev.clientY + offset[1]) + 'px'; };
+    tool.addEventListener('mousedown', start); document.addEventListener('mousemove', move); document.addEventListener('mouseup', () => isDown = false);
+    tool.addEventListener('touchstart', start); document.addEventListener('touchmove', move, { passive: false }); document.addEventListener('touchend', () => isDown = false);
+    setInterval(updateRobot, 2000); updateRobot();
+<\/script>
+</body>
+<\/html>`;
+
+        // Game 2: Bàn thường / Hũ (bản copy - dùng API taixiu thường)
+        const GAME_NORMAL_HTML = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI ROBOT - ZUKA BÀN THƯỜNG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&amp;display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #dfbd69; --tai: #00ffcc; --xiu: #ff0055; --bg: rgba(10, 10, 10, 0.96); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #000; overflow: hidden; width: 100vw; height: 100vh; }
+        .game-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        iframe { width: 100%; height: 100%; border: none; }
+        .tool-wrapper { position: fixed; top: 35%; left: 15px; z-index: 9999; display: flex; align-items: center; gap: 10px; cursor: grab; touch-action: none; }
+        .robot-img { width: 65px; height: 65px; filter: drop-shadow(0 0 10px rgba(0,0,0,0.5)); animation: float 3s ease-in-out infinite; }
+        .info-rect { background: var(--bg); border: 1px solid rgba(223,189,105,0.4); border-radius: 12px; padding: 12px 18px; min-width: 195px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); backdrop-filter: blur(10px); position: relative; }
+        .led-status { position: absolute; top: 12px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: #444; }
+        .p-label { font-size: 8px; color: var(--gold); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; opacity: 0.8; }
+        #phien_id { color: #fff; font-size: 13px; font-weight: 800; }
+        .result-display { font-size: 22px; font-weight: 800; color: #fff; margin-top: 4px; letter-spacing: 1px; }
+        #confidence { font-size: 10px; color: #aaa; margin-top: 6px; font-weight: 600; }
+        .mode-tai { border-color: var(--tai); box-shadow: 0 0 25px rgba(0,255,204,0.25); }
+        .mode-tai .result-display { color: var(--tai); text-shadow: 0 0 12px var(--tai); }
+        .mode-tai .led-status { background: var(--tai); box-shadow: 0 0 10px var(--tai); animation: blink 0.7s infinite; }
+        .mode-xiu { border-color: var(--xiu); box-shadow: 0 0 25px rgba(255,0,85,0.25); }
+        .mode-xiu .result-display { color: var(--xiu); text-shadow: 0 0 12px var(--xiu); }
+        .mode-xiu .led-status { background: var(--xiu); box-shadow: 0 0 10px var(--xiu); animation: blink 0.7s infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    </style>
+</head>
+<body>
+<div class="game-container"><iframe src="https://lc79b.bet/"></iframe></div>
+<div class="tool-wrapper" id="moveTool">
+    <img src="https://i.postimg.cc/rwkZQhxp/Robot.gif" class="robot-img">
+    <div class="info-rect" id="mainRect"><div class="led-status"></div><div class="p-label">ZUKA BÀN THƯỜNG</div><div id="phien_id">Phiên: Đang tải...</div><div class="result-display" id="res_val">SCANNING</div><div id="confidence">Tin cậy: --</div></div>
+</div>
+<script>
+    const API_URL = "https://lc799.onrender.com/api/taixiu/lc79?key=docrackhihi";
+    const PROXY = "https://api.allorigins.win/get?url=";
+    let lastP = "";
+    function speak(text) { window.speechSynthesis.cancel(); const msg = new SpeechSynthesisUtterance(text); msg.lang = 'vi-VN'; window.speechSynthesis.speak(msg); }
+    async function updateRobot() {
+        try { const r = await fetch(\`\${PROXY}\${encodeURIComponent(API_URL)}&t=\${Date.now()}\`); const j = await r.json(); const d = JSON.parse(j.contents);
+        if (d && d.Phien_nay) { document.getElementById("phien_id").innerText = "Phiên: #" + d.Phien_nay; document.getElementById("confidence").innerText = "Độ tin cậy: " + d.Dotincay;
+        if (d.Phien_nay !== lastP) { lastP = d.Phien_nay; const rect = document.getElementById("mainRect"); const val = document.getElementById("res_val"); rect.classList.remove("mode-tai","mode-xiu");
+        const pred = d.Dudoan.toUpperCase(); if (pred.includes("TAI") || pred.includes("TÀI")) { rect.classList.add("mode-tai"); val.innerText = "CƯỢC TÀI"; speak("Tài"); } else { rect.classList.add("mode-xiu"); val.innerText = "CƯỢC XỈU"; speak("Xỉu"); } } } } catch(e) { console.log("reconnect"); } }
+    const tool = document.getElementById("moveTool"); let isDown = false, offset = [0,0];
+    const start = (e) => { isDown = true; let ev = e.type.includes('touch') ? e.touches[0] : e; offset = [tool.offsetLeft - ev.clientX, tool.offsetTop - ev.clientY]; };
+    const move = (e) => { if (!isDown) return; let ev = e.type.includes('touch') ? e.touches[0] : e; tool.style.left = (ev.clientX + offset[0]) + 'px'; tool.style.top = (ev.clientY + offset[1]) + 'px'; };
+    tool.addEventListener('mousedown', start); document.addEventListener('mousemove', move); document.addEventListener('mouseup', () => isDown = false);
+    tool.addEventListener('touchstart', start); document.addEventListener('touchmove', move, { passive: false }); document.addEventListener('touchend', () => isDown = false);
+    setInterval(updateRobot, 2000); updateRobot();
+<\/script>
+</body>
+<\/html>`;
+
+        // DOM elements
+        const menuDiv = document.getElementById('menuMain');
+        const gameWrapper = document.getElementById('gameContainer');
+        const gameIframe = document.getElementById('gameIframe');
+        const backBtn = document.getElementById('backBtn');
+
+        let currentGame = null; // 'md5' or 'normal'
+
+        // Hàm hiển thị game dựa trên loại
+        function showGame(type) {
+            let htmlContent = '';
+            if (type === 'md5') {
+                htmlContent = GAME_MD5_HTML;
+            } else if (type === 'normal') {
+                htmlContent = GAME_NORMAL_HTML;
+            } else {
+                return;
+            }
+            // Ghi nội dung vào iframe
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            gameIframe.src = url;
+            
+            // Khi iframe load xong thì giải phóng blob URL để tránh rò rỉ
+            gameIframe.onload = () => {
+                URL.revokeObjectURL(url);
+                // Đảm bảo focus & tương tác
+                try { gameIframe.contentWindow.focus(); } catch(e) {}
+            };
+            
+            // Ẩn menu, hiện game wrapper
+            menuDiv.style.display = 'none';
+            gameWrapper.classList.add('active');
+            backBtn.classList.add('show');
+            currentGame = type;
+        }
+
+        function hideGameAndBackToMenu() {
+            // Dừng phát âm thanh trong iframe (nếu có) bằng cách reload? nhưng đơn giản clear src
+            gameIframe.src = 'about:blank';
+            gameWrapper.classList.remove('active');
+            menuDiv.style.display = 'flex';  // menu container flex gốc
+            backBtn.classList.remove('show');
+            currentGame = null;
+            // cancel speech trong window phụ? không can thiệp sâu, nhưng reset trải nghiệm
+            try {
+                window.speechSynthesis.cancel();
+            } catch(e) {}
+        }
+
+        // Gắn sự kiện cho các card game
+        const md5Card = document.querySelector('[data-game="md5"]');
+        const normalCard = document.querySelector('[data-game="normal"]');
+        
+        if (md5Card) {
+            md5Card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showGame('md5');
+            });
+        }
+        if (normalCard) {
+            normalCard.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showGame('normal');
+            });
+        }
+        
+        // Nút trở về menu
+        backBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            hideGameAndBackToMenu();
+        });
+        
+        // Xử lý khi nhấn back vật lý trên mobile (popstate)
+        window.addEventListener('popstate', (event) => {
+            if (gameWrapper.classList.contains('active')) {
+                hideGameAndBackToMenu();
+                // Đẩy lại state để tránh thoát hẳn
+                history.pushState(null, '');
+            }
+        });
+        // Khởi tạo history state cho nút back
+        history.pushState(null, '');
+        
+        // Đảm bảo menu hiển thị ban đầu đúng kiểu
+        menuDiv.style.display = 'flex';
+        gameWrapper.classList.remove('active');
+        backBtn.classList.remove('show');
+        
+        // Nếu muốn responsive và xử lý khi resize không ảnh hưởng
+        window.addEventListener('resize', () => {});
+        
+        // Chú thích: sử dụng allorigins proxy như code gốc, không thay đổi logic dự đoán.
+        console.log('ZUKA MENU READY — Chọn bàn MD5 hoặc Bàn thường');
+    })();
+</script>
+</body>
+</html>
